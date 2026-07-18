@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ultimate Life Ecosystem Portal</title>
+    <style>
+        :root {
+            --bg-deep: #090d16;
+            --sidebar-bg: #111827;
+            --panel-bg: rgba(22, 30, 49, 0.7);
+            --border-glow: rgba(59, 130, 246, 0.2);
+            --text-main: #f3f4f6;
+            --text-dim: #9ca3af;
+            --neon-blue: #3b82f6;
+            --neon-green: #10b981;
+            --neon-purple: #8b5cf6;
+            --neon-amber: #f59e0b;
+            --neon-rose: #f43f5e;
+            --gradient-cyber: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- SIDEBAR NAVIGATION --- */
+        nav {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .nav-header {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(59,130,246,0.1) 0%, transparent 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-header h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: var(--gradient-cyber);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-header p {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 0.25rem;
+        }
+
+        .nav-links {
+            padding: 1rem;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.8rem 1rem;
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .nav-btn.active {
+            color: #fff;
+            background: var(--gradient-cyber);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.25);
+        }
+
+        /* --- MAIN VIEWPORT WRAPPER --- */
+        main {
+            margin-left: 280px;
+            flex-grow: 1;
+            padding: 2.5rem;
+            min-height: 100vh;
+        }
+
+        /* --- VIEWS VISIBILITY CONTROLLER --- */
+        .view-panel {
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .view-panel.active-view {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- REUSABLE BENTO GRID ARCHITECTURE --- */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--panel-bg);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            padding: 1.8rem;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: border-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--border-glow);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive Span Utilities */
+        .span-12 { grid-column: span 12; }
+        .span-8  { grid-column: span 8; }
+        .span-6  { grid-column: span 6; }
+        .span-4  { grid-column: span 4; }
+        .span-3  { grid-column: span 3; }
+
+        @media (max-width: 992px) {
+            .span-8, .span-6, .span-4, .span-3 { grid-column: span 12; }
+            nav { width: 80px; }
+            nav .nav-header h1, nav .nav-header p, nav .nav-btn span { display: none; }
+            main { margin-left: 80px; padding: 1.5rem; }
+        }
+
+        /* --- DESIGN CORE TYPOGRAPHY & TAGS --- */
+        h2.section-title {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h3.card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        p.card-body {
+            font-size: 0.95rem;
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+
+        .badge-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .badge {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 0.35rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .badge.blue { color: var(--neon-blue); border-color: rgba(59,130,246,0.3); }
+        .badge.green { color: var(--neon-green); border-color: rgba(16,185,129,0.3); }
+        .badge.purple { color: var(--neon-purple); border-color: rgba(139,92,246,0.3); }
+        .badge.amber { color: var(--neon-amber); border-color: rgba(245,158,11,0.3); }
+
+        /* --- DASHBOARD PROGRESS UI Elements --- */
+        .progress-bar-container {
+            margin-top: 1rem;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+        }
+        .progress-track {
+            background: rgba(255,255,255,0.05);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-cyber);
+            border-radius: 4px;
+        }
+
+        /* --- CALL TO ACTION BUTTONS --- */
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--gradient-cyber);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        /* --- TIMELINE COMPONENTS --- */
+        .timeline {
+            border-left: 2px solid rgba(255,255,255,0.05);
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        .timeline-node {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        .timeline-node::before {
+            content: '';
+            position: absolute;
+            left: calc(-1.5rem - 6px);
+            top: 4px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--neon-blue);
+            box-shadow: 0 0 8px var(--neon-blue);
+        }
+
+        /* --- IMAGE PLACEHOLDERS --- */
+        .img-placeholder {
+            width: 100%;
+            height: 160px;
+            background: linear-gradient(45deg, #1e293b, #0f172a);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            border: 1px dashed rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR MAIN NAVIGATION -->
+    <nav>
+        <div class="nav-header">
+            <h1>PORTFOLIO HUB</h1>
+            <p>Life Ecosystem</p>
+        </div>
+        <ul class="nav-links">
+            <li><button class="nav-btn active" onclick="switchView('home')">🏠 <span>Home</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('about')">👤 <span>About</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('portfolio')">💼 <span>Portfolio</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('skills')">🛠️ <span>Skills</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('cooking')">🍳 <span>Cooking</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('travel')">✈️ <span>Travel</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('gallery')">🖼️ <span>Gallery</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('football')">⚽ <span>Football</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('blog')">✍️ <span>Blog</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('education')">🎓 <span>Education</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('experience')">🏢 <span>Experience</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('dashboard')">📊 <span>Dashboard</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('resources')">📚 <span>Resources</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('achievements')">🏆 <span>Achievements</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('hobbies')">🕹️ <span>Hobbies</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('journey')">🗺️ <span>Life Journey</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('resume')">📄 <span>Resume</span></button></li>
+            <li><button class="nav-btn" onclick="switchView('contact')">✉️ <span>Contact</span></button></li>
+        </ul>
+    </nav>
+
+    <!-- CONTENT DISPLAY CONTAINER -->
+    <main>
+
+        <!-- VIEW: HOME -->
+        <div id="home" class="view-panel active-view">
+            <h2 class="section-title">🚀 Dashboard Home</h2>
+            <div class="bento-grid">
+                <div class="card span-12" style="background: linear-gradient(115deg, rgba(30,41,59,0.9) 0%, rgba(15,23,42,0.9) 100%);">
+                    <h3 class="card-title" style="font-size: 1.8rem;">Welcome to My Multiverse</h3>
+                    <p class="card-body">A dynamic compilation spanning high-performance application engineering, global culinary travels, football performance systems, and academic logs. Explore the active tabs in the side navigation panel to dive deeper.</p>
+                    <div style="margin-top: 1.5rem;">
+                        <button class="btn-action" onclick="switchView('contact')">Connect With Me</button>
+                    </div>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">📊 Quick Analytics</h3>
+                    <p class="card-body">💡 Git Commits: 1,420+<br>✈️ Visited Countries: 12<br>🍳 Mastered Recipes: 45+<br>⚽ Scored Goals: 28</p>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">⭐ Featured Project</h3>
+                    <p class="card-body"><strong>AetherEngine API</strong><br>Ultra low-latency localized dataset streaming infrastructure using modern core logic profiles.</p>
+                    <span class="badge purple">Next.js</span>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">🍲 Kitchen Counter</h3>
+                    <p class="card-body"><strong>Handcrafted Jajangmyeon</strong><br>Perfecting the distribution balance of savory black bean elements paired with homemade hand-stretched alkaline noodles.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: ABOUT -->
+        <div id="about" class="view-panel">
+            <h2 class="section-title">👤 About My Profile</h2>
+            <div class="bento-grid">
+                <div class="card span-8">
+                    <h3 class="card-title">My Narrative</h3>
+                    <p class="card-body">Operating at the intersection of logical computation structures and physical human endurance pursuits. Driven by building structural software apps during the week, and refining complex cooking workflows or scoring set-piece goals on weekends.</p>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">Personality Profile</h3>
+                    <p class="card-body">🧩 <strong>Type:</strong> INTJ-A<br>🔥 <strong>Drivers:</strong> Architecture, Precision, Gastronomy<br>⏰ <strong>Daily Routine:</strong> 05:30 Gym, 09:00 Deep Work, 18:00 Football/Culinary Testing</p>
+                </div>
+                <div class="card span-6">
+                    <h3 class="card-title">Core Principles & Values</h3>
+                    <p class="card-body">Continuous personal refactoring, unyielding technical curiosity, extreme domain mastery, and cultural synthesis via global geographic exposure.</p>
+                </div>
+                <div class="card span-6">
+                    <h3 class="card-title">Fun Trivia</h3>
+                    <p class="card-body">⚡ Speaks 3.5 languages fluently.<br>⚡ Can accurately identify 25 specific spices blindfolded.<br>⚡ Successfully tracked a 45-yard cross on an overlap during a torrential match downpour.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: PORTFOLIO -->
+        <div id="portfolio" class="view-panel">
+            <h2 class="section-title">💼 Technical Portfolio</h2>
+            <div class="bento-grid">
+                <div class="card span-6">
+                    <h3 class="card-title">🌐 Advanced Web Architecture</h3>
+                    <p class="card-body">High-throughput microservices architecture with cloud integrations, state virtualization management, and responsive dynamic user interfaces.</p>
+                    <div class="badge-cloud"><span class="badge blue">React</span><span class="badge blue">TypeScript</span><span class="badge blue">Node.js</span></div>
+                </div>
+                <div class="card span-6">
+                    <h3 class="card-title">🧠 AI Processing Middleware</h3>
+                    <p class="card-body">Vector database indexing orchestrators built for rapid NLP parsing, entity extraction processing, and local data compilation structures.</p>
+                    <div class="badge-cloud"><span class="badge green">Python</span><span class="badge green">PyTorch</span><span class="badge green">VectorDB</span></div>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">📱 Mobile Ecosystems</h3>
+                    <p class="card-body">Native rendering engines mapped with asynchronous cached database sync structures.</p>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">🛠️ Open Source Core</h3>
+                    <p class="card-body">Maintained layout modules handling localized environment data pipelines seamlessly.</p>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">📈 Git Telemetry</h3>
+                    <p class="card-body">Consistency score: 98% green streak metric over last rolling quarter sprints.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: SKILLS -->
+        <div id="skills" class="view-panel">
+            <h2 class="section-title">🛠️ Technical Arsenal & Competencies</h2>
+            <div class="bento-grid">
+                <div class="card span-6">
+                    <h3 class="card-title">Programming Language Matrix</h3>
+                    <div class="progress-bar-container"><div class="progress-label"><span>TypeScript / JS</span><span>92%</span></div><div class="progress-track"><div class="progress-fill" style="width: 92%;"></div></div></div>
+                    <div class="progress-bar-container"><div class="progress-label"><span>Python Engine Data Stack</span><span>85%</span></div><div class="progress-track"><div class="progress-fill" style="width: 85%;"></div></div></div>
+                    <div class="progress-bar-container"><div class="progress-label"><span>Go / Systems Logic</span><span>70%</span></div><div class="progress-track"><div class="progress-fill" style="width: 70%;"></div></div></div>
+                </div>
+                <div class="card span-6">
+                    <h3 class="card-title">Infrastructure & Operations</h3>
+                    <div class="progress-bar-container"><div class="progress-label"><span>Cloud Providers (AWS)</span><span>80%</span></div><div class="progress-track"><div class="progress-fill" style="width: 80%;"></div></div></div>
+                    <div class="progress-bar-container"><div class="progress-label"><span>Docker Containers / K8s</span><span>75%</span></div><div class="progress-track"><div class="progress-fill" style="width: 75%;"></div></div></div>
+                    <div class="progress-bar-container"><div class="progress-label"><span>SQL / NoSQL Tuning</span><span>88%</span></div><div class="progress-track"><div class="progress-fill" style="width: 88%;"></div></div></div>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">🍳 Culinary Skill Index</h3>
+                    <p class="card-body">Knife Work: Master<br>Emulsifications: Advanced<br>Wok Thermal Control: Expert</p>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">🗣️ Human Languages</h3>
+                    <p class="card-body">Bengali: Native<br>English: Bilingual C2<br>Korean: Conversational TOPIK Element</p>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">🧠 Soft Directives</h3>
+                    <p class="card-body">Symmetric Task Allocation, Emergency Incident Leadership, Technical Documentation Architecture.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: COOKING -->
+        <div id="cooking" class="view-panel">
+            <h2 class="section-title">🍳 Culinary Laboratory & Gastronomy</h2>
+            <div class="bento-grid">
+                <div class="card span-3">
+                    <h3 class="card-title">🇰🇷 Korean</h3>
+                    <p class="card-body">Kimchi Jjigae reduction depth tuning, crispy-bottom Bibimbap, Tteokbokki sauce consistency balancing.</p>
+                </div>
+                <div class="card span-3">
+                    <h3 class="card-title">🇧🇩 Bangladeshi</h3>
+                    <p class="card-body">Kacchi Biryani aromatic spice sequencing, slow-braised beef bhuna Maillard reactions, master level paratha lamination.</p>
+                </div>
+                <div class="card span-3">
+                    <h3 class="card-title">🇮🇹 Italian</h3>
+                    <p class="card-body">Emulsified 100% Roman Carbonara starch control, slow-simmered bolognese sauces.</p>
+                </div>
+                <div class="card span-3">
+                    <h3 class="card-title">🇯🇵 Japanese</h3>
+                    <p class="card-body">Rich Tonkotsu collagen extractions, shoyu tare profiles, golden-ratio dashi balancing.</p>
+                </div>
+                <div class="card span-12">
+                    <h3 class="card-title">📌 Chef's Golden Rules</h3>
+                    <p class="card-body">Mise en place is exactly identical to configuring clean variable states before initializing an application framework block. Clean as you go, taste every phase change, control thermal variables intentionally.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: TRAVEL -->
+        <div id="travel" class="view-panel">
+            <h2 class="section-title">✈️ Geographic Exploration Logs</h2>
+            <div class="bento-grid">
+                <div class="card span-8">
+                    <div class="img-placeholder">Interactive Global Coordinates Simulation System</div>
+                    <h3 class="card-title">Travel Diary Focus</h3>
+                    <p class="card-body">Documenting steps across diverse urban sprawls from Seoul's high-tech corridors to South Asia's historic trading pathways. Reviewing spatial mapping architectures and localized transit grid networks.</p>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">Strategic Packing System</h3>
+                    <p class="card-body">🎒 Ultra-lightweight configuration profile<br>⚡ Dual-voltage data bricks<br>👟 Dynamic cross-terrain boots<br>📸 Low-profile prime focal capture lenses</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: GALLERY -->
+        <div id="gallery" class="view-panel">
+            <h2 class="section-title">🖼️ Media Gallery Portfolio</h2>
+            <div class="bento-grid">
+                <div class="card span-4"><div class="img-placeholder">📸 Urban Architecture Frame</div></div>
+                <div class="card span-4"><div class="img-placeholder">🍲 Steaming Sauté Sizzles</div></div>
+                <div class="card span-4"><div class="img-placeholder">⚽ Corner Kick Setup</div></div>
+                <div class="card span-4"><div class="img-placeholder">🌲 Forest Canopy Depth</div></div>
+                <div class="card span-4"><div class="img-placeholder">🎓 Academic Hallways</div></div>
+                <div class="card span-4"><div class="img-placeholder">🌆 Midnight Street Neon Glow</div></div>
+            </div>
+        </div>
+
+        <!-- VIEW: FOOTBALL -->
+        <div id="football" class="view-panel">
+            <h2 class="section-title">⚽ Pitch Mechanics & Football Analytics</h2>
+            <div class="bento-grid">
+                <div class="card span-4">
+                    <h3 class="card-title">Position Profile</h3>
+                    <p class="card-body">🧬 <strong>Primary:</strong> Right Winger / Inverted Attacking Midfielder<br>🎯 <strong>Style:</strong> High-acceleration explosive runs, tactical spatial occupation, precise corner curlers.</p>
+                </div>
+                <div class="card span-8">
+                    <h3 class="card-title">Seasonal Match Telemetry</h3>
+                    <div class="progress-bar-container"><div class="progress-label"><span>Pass Completion Yield</span><span>89%</span></div><div class="progress-track"><div class="progress-fill" style="width: 89%;"></div></div></div>
+                    <div class="progress-bar-container"><div class="progress-label"><span>Shot-on-Target Optimization</span><span>74%</span></div><div class="progress-track"><div class="progress-fill" style="width: 74%;"></div></div></div>
+                    <div class="progress-bar-container"><div class="progress-label"><span>90-Minute High Intensity Sprint Endurance</span><span>92%</span></div><div class="progress-track"><div class="progress-fill" style="width: 92%;"></div></div></div>
+                </div>
+                <div class="card span-6">
+                    <h3 class="card-title">👟 Gear Locker</h3>
+                    <p class="card-body">⚽ Nike Mercurial Vapor Elite for firm ground dry surfaces.<br>⚽ Adidas Predator Mutator handles precision friction control on greasy pitches.</p>
+                </div>
+                <div class="card span-6">
+                    <h3 class="card-title">⭐ Iconic Formations</h3>
+                    <p class="card-body">Favorite Frameworks: 4-3-3 Attacking fluid counter, or a structured 3-4-2-1 box midfield configuration tracking central patterns.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: BLOG -->
+        <div id="blog" class="view-panel">
+            <h2 class="section-title">✍️ Synthesized Chronicles (Blog)</h2>
+            <div class="bento-grid">
+                <div class="card span-6">
+                    <span class="badge blue">Tech Insights</span>
+                    <h3 class="card-title" style="margin-top:0.5rem;">Why V8 Garbage Collection Mirrors Fine Kitchen Cleanup</h3>
+                    <p class="card-body">Analyzing performance trade-offs between memory freeing routines and the systematic elimination of dirty tools from a dynamic cooking line surface.</p>
+                </div>
+                <div class="card span-6">
+                    <span class="badge amber">Student Life</span>
+                    <h3 class="card-title" style="margin-top:0.5rem;">Navigating Late Night Coding Sessions in Seoul</h3>
+                    <p class="card-body">A logistical survival log combining access to local 24-hour convenience stores, intense university team sprints, and securing proper caffeine ratios.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: EDUCATION -->
+        <div id="education" class="view-panel">
+            <h2 class="section-title">🎓 Academic Lineage</h2>
+            <div class="bento-grid">
+                <div class="card span-8">
+                    <div class="timeline">
+                        <div class="timeline-node">
+                            <h4>B.S. in Software Systems Architecture</h4>
+                            <p class="card-body">Top tier technical institution | GPA: 3.92 / 4.0<br>Specialized Focus: Scalable Distributed Algorithms & Machine Learning APIs.</p>
+                        </div>
+                        <div class="timeline-node">
+                            <h4>Advanced Systems Certification Frameworks</h4>
+                            <p class="card-body">Enterprise cloud systems data validation schemas, cloud configuration deployment, secure transport layer authorization.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">Research Vector</h3>
+                    <p class="card-body">Investigating real-time spatial calculations optimization models to minimize processing load across multi-tenant mapping applications.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: EXPERIENCE -->
+        <div id="experience" class="view-panel">
+            <h2 class="section-title">🏢 Career & Work Milestones</h2>
+            <div class="bento-grid">
+                <div class="card span-6">
+                    <h3 class="card-title">💼 Core Software Developer (Freelance & Contracts)</h3>
+                    <p class="card-body">Built high-volume transaction verification apps, configured automated unit test pipelines, reduced load cycles on customer checkouts by roughly 30%.</p>
+                </div>
+                <div class="card span-6">
+                    <h3 class="card-title">🍳 Line Prep & Culinary Stations Coordinator</h3>
+                    <p class="card-body">Managed food safety regulations, executed expedited high-pressure meal assembly pipelines, optimized inventory ingredient rotation models.</p>
+                </div>
+                <div class="card span-12">
+                    <h3 class="card-title">🤝 Volunteer Initiatives & Team Leadership</h3>
+                    <p class="card-body">Orchestrated campus tech workshops teaching modern responsive engineering techniques to incoming freshmen classes. Organized amateur community tournament leagues.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: DASHBOARD -->
+        <div id="dashboard" class="view-panel">
+            <h2 class="section-title">📊 Operational Biometric Live Telemetry</h2>
+            <div class="bento-grid">
+                <div class="card span-3">
+                    <h3 class="card-title">⚡ Coding Output</h3>
+                    <p style="font-size: 2rem; font-weight:800; color:var(--neon-blue);">6.4 hrs</p>
+                    <p class="card-body">Daily rolling average</p>
+                </div>
+                <div class="card span-3">
+                    <h3 class="card-title">📚 Reading Progress</h3>
+                    <p style="font-size: 2rem; font-weight:800; color:var(--neon-purple);">72%</p>
+                    <p class="card-body">Design Systems Manual</p>
+                </div>
+                <div class="card span-3">
+                    <h3 class="card-title">🏋️ Workout Pulse</h3>
+                    <p style="font-size: 2rem; font-weight:800; color:var(--neon-green);">Completed</p>
+                    <p class="card-body">VO2 Max interval block</p>
+                </div>
+                <div class="card span-3">
+                    <h3 class="card-title">💧 Habits Score</h3>
+                    <p style="font-size: 2rem; font-weight:800; color:var(--neon-amber);">95%</p>
+                    <p class="card-body">Hydration & Code reviews</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: RESOURCES -->
+        <div id="resources" class="view-panel">
+            <h2 class="section-title">📚 Highly Endorsed Knowledge Bases</h2>
+            <div class="bento-grid">
+                <div class="card span-4">
+                    <h3 class="card-title">Technical Literature</h3>
+                    <p class="card-body">📖 Designing Data-Intensive Applications<br>📖 Refactoring UI<br>📖 Structure & Interpretation of Computer Programs</p>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">Culinary Anthologies</h3>
+                    <p class="card-body">📖 The Food Lab (J. Kenji López-Alt)<br>📖 Salt, Fat, Acid, Heat (Samin Nosrat)<br>📖 Modernist Cuisine Core Compendiums</p>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">Saved Utilities</h3>
+                    <p class="card-body">🔗 Optimal Flexbox Reference Cheatsheets<br>🔗 High Performance Database Query Explain Checklists<br>🔗 Master Dough Hydration Ratio Spreadsheet Trackers</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: ACHIEVEMENTS -->
+        <div id="achievements" class="view-panel">
+            <h2 class="section-title">🏆 Verified Badges & Milestones</h2>
+            <div class="bento-grid">
+                <div class="card span-6">
+                    <h3 class="card-title">🏅 Technical Achievements</h3>
+                    <p class="card-body">🥇 1st Place Winner - Regional Innovation Hackathon 2025<br>⚡ Open Source Continuous Committer Recognition Token<br>🎓 Distinction Honors Citation from Faculty Board</p>
+                </div>
+                <div class="card span-6">
+                    <h3 class="card-title">🏅 Physical & Creative Milestones</h3>
+                    <p class="card-body">🏆 Golden Boot Award - Intra-University League Stage<br>🍲 Gastronomy Guild Recognition Badge for Innovative Fusion Menus</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: HOBBIES -->
+        <div id="hobbies" class="view-panel">
+            <h2 class="section-title">🕹️ Recreational Sub-Systems</h2>
+            <div class="bento-grid">
+                <div class="card span-4">
+                    <h3 class="card-title">🎮 Tactical Gaming</h3>
+                    <p class="card-body">Real-time strategy sims and structural logic sandboxes that emphasize pattern layouts under fast constraint rules.</p>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">🎧 Acoustic Selections</h3>
+                    <p class="card-body">Synthwave, deep lo-fi, and clean math-rock loops engineered to lock brainwaves into prolonged flow states.</p>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">🎬 Cinematography Study</h3>
+                    <p class="card-body">Analyzing color-grading workflows across structural cyberpunk films to isolate visual balance ideas.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: JOURNEY -->
+        <div id="journey" class="view-panel">
+            <h2 class="section-title">🗺️ Overarching Strategic Vision</h2>
+            <div class="bento-grid">
+                <div class="card span-8">
+                    <h3 class="card-title">The Next 5-Year Roadmap Horizon</h3>
+                    <p class="card-body">Deploying autonomous core code engines globally, securing elite tier culinary certification credits across distinct regions, and expanding application architectures to handle dense real-time traffic arrays without service interruptions.</p>
+                </div>
+                <div class="card span-4">
+                    <h3 class="card-title">Core Vision Statement</h3>
+                    <p class="card-body" style="font-style: italic; color:var(--neon-blue);">"To seamlessly capture complex physical nuances and render them into highly reliable, fast, elegant code architectures."</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: RESUME -->
+        <div id="resume" class="view-panel">
+            <h2 class="section-title">📄 Professional Curriculum Vitae</h2>
+            <div class="bento-grid">
+                <div class="card span-12">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:1.5rem; gap:1rem;">
+                        <div>
+                            <h3 style="font-size:1.5rem; color:#fff;">Your Profile Name</h3>
+                            <p style="color:var(--neon-blue); font-weight:600;">Systems Engineer & Creative Technologist</p>
+                        </div>
+                        <div>
+                            <button class="btn-action" onclick="window.print()">🖨️ Print / Save PDF Version</button>
+                        </div>
+                    </div>
+                    <hr style="border:0; height:1px; background:rgba(255,255,255,0.1); margin-bottom:1.5rem;">
+                    <h4 style="color:#fff; margin-bottom:0.5rem;">Core Summary</h4>
+                    <p class="card-body" style="margin-bottom:1.5rem;">Highly dedicated modern software builder with specialized insights across microservices routing, frontend view state acceleration, and large scale performance profiling. Experienced operating inside distributed development squads.</p>
+                    <h4 style="color:#fff; margin-bottom:0.5rem;">Key Engagements</h4>
+                    <p class="card-body"><strong>Senior Engineering Lead Portfolio Contracts</strong> (2024 - Present)<br>Maintained clean system performance indices. Spearheaded integration frameworks that cut down asset processing pipelines dramatically.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: CONTACT -->
+        <div id="contact" class="view-panel">
+            <h2 class="section-title">✉️ Establish Secure Link (Contact)</h2>
+            <div class="bento-grid">
+                <div class="card span-7">
+                    <h3 class="card-title">Transmit Communications</h3>
+                    <form onsubmit="event.preventDefault(); alert('Transmission simulated successfully.');" style="display:flex; flex-direction:column; gap:1rem;">
+                        <input type="text" placeholder="Identity / Name" style="width:100%; padding:0.8rem; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:white; font-size:0.9rem;">
+                        <input type="email" placeholder="Return Address / Email" style="width:100%; padding:0.8rem; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:white; font-size:0.9rem;">
+                        <textarea placeholder="Message Protocol Content..." rows="5" style="width:100%; padding:0.8rem; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:white; font-size:0.9rem; resize:none;"></textarea>
+                        <button type="submit" class="btn-action" style="align-self:flex-start;">Fire Transmission</button>
+                    </form>
+                </div>
+                <div class="card span-5">
+                    <h3 class="card-title">Network Coordinates</h3>
+                    <p class="card-body" style="margin-bottom:1rem;">Directly access localized secure profiles via any verified channel endpoint below:</p>
+                    <p class="card-body" style="line-height:2.2;">
+                        🌐 <strong>GitHub:</strong> <a href="#" style="color:var(--neon-blue); text-decoration:none;">github.com/profile</a><br>
+                        💼 <strong>LinkedIn:</strong> <a href="#" style="color:var(--neon-blue); text-decoration:none;">linkedin.com/in/profile</a><br>
+                        📸 <strong>Instagram:</strong> <a href="#" style="color:var(--neon-purple); text-decoration:none;">@culinary_coder</a><br>
+                        ✉️ <strong>Direct Line:</strong> native.endpoint@domain.com
+                    </p>
+                    <hr style="border:0; height:1px; background:rgba(255,255,255,0.1); margin:1.5rem 0;">
+                    <span class="badge green">🟢 Available for Active Consultation Projects</span>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- VIEWS CONTROLLER INTERACTION SCRIPT -->
+    <script>
+        function switchView(viewId) {
+            // Remove active status from all navigation targets
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Remove visible classes from every viewport section template
+            document.querySelectorAll('.view-panel').forEach(panel => {
+                panel.classList.remove('active-view');
+            });
+
+            // Match button text selectors to append visual activation states
+            const targetButton = Array.from(document.querySelectorAll('.nav-btn')).find(btn => 
+                btn.getAttribute('onclick').includes(`'${viewId}'`)
+            );
+            
+            if (targetButton) {
+                targetButton.classList.add('active');
+            }
+
+            // Expose the targeted viewport block safely
+            const targetPanel = document.getElementById(viewId);
+            if (targetPanel) {
+                targetPanel.classList.add('active-view');
+                window.scrollTo(0, 0);
+            }
+        }
+    </script>
+</body>
+</html>
